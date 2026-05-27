@@ -10,9 +10,7 @@ class BaseRepository implements BaseRepositoryInterface
     protected string $table;
     protected string $primaryKey = 'id';
 
-    public function __construct(
-        protected PDO $db
-    ) {}
+    public function __construct(protected PDO $db) {}
 
     public function create(array $data): bool
     {
@@ -57,11 +55,7 @@ class BaseRepository implements BaseRepositoryInterface
     public function findOne(array $conditions): ?array
     {
         $where = $this->buildWhere($conditions);
-        $stmt = $this->db->prepare(
-            "SELECT * FROM {$this->table}
-             {$where['sql']}
-             LIMIT 1"
-        );
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} {$where['sql']}LIMIT 1");
         $stmt->execute($where['params']);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -69,8 +63,7 @@ class BaseRepository implements BaseRepositoryInterface
     public function findMany(array $conditions = [], ?int $limit = null, int $offset = 0): array
     {
         $where = $this->buildWhere($conditions);
-        $sql = "SELECT * FROM {$this->table}
-                {$where['sql']}";
+        $sql = "SELECT * FROM {$this->table} {$where['sql']}";
         if ($limit) {
             $sql .= " LIMIT {$limit} OFFSET {$offset}";
         }
@@ -82,11 +75,7 @@ class BaseRepository implements BaseRepositoryInterface
     public function count(array $conditions = []): int
     {
         $where = $this->buildWhere($conditions);
-        $stmt = $this->db->prepare(
-            "SELECT COUNT(*)
-             FROM {$this->table}
-             {$where['sql']}"
-        );
+        $stmt = $this->db->prepare("SELECT COUNT(*)FROM {$this->table} {$where['sql']}");
         $stmt->execute($where['params']);
         return (int)
         $stmt->fetchColumn();

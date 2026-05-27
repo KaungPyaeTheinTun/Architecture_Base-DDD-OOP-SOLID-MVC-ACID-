@@ -10,7 +10,7 @@ class Auth
         }
 
         if (empty($_SESSION['user'])) {
-            $_SESSION['errors'] = ['auth' => ['Please login first']];
+            $_SESSION['errors'] = ['auth' => ['Please login first.']];
             header("Location: index.php?page=login");
             exit;
         }
