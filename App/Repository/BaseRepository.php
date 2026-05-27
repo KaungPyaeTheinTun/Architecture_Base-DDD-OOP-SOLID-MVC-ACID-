@@ -55,7 +55,7 @@ class BaseRepository implements BaseRepositoryInterface
     public function findOne(array $conditions): ?array
     {
         $where = $this->buildWhere($conditions);
-        $stmt = $this->db->prepare("SELECT * FROM {$this->table} {$where['sql']}LIMIT 1");
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} {$where['sql']} LIMIT 1");
         $stmt->execute($where['params']);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -75,10 +75,9 @@ class BaseRepository implements BaseRepositoryInterface
     public function count(array $conditions = []): int
     {
         $where = $this->buildWhere($conditions);
-        $stmt = $this->db->prepare("SELECT COUNT(*)FROM {$this->table} {$where['sql']}");
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM {$this->table} {$where['sql']}");
         $stmt->execute($where['params']);
-        return (int)
-        $stmt->fetchColumn();
+        return (int) $stmt->fetchColumn();
     }
 
     private function buildWhere(array $conditions): array

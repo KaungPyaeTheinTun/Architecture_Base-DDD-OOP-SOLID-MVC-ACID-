@@ -6,6 +6,7 @@ use App\Contract\UserRepositoryInterface;
 use App\Validation\Validator;
 use App\Request\RegisterRequest;
 use App\Request\LoginRequest;
+use App\Model\UserModel;
 
 class UserService
 {
@@ -14,9 +15,9 @@ class UserService
         private Validator $validator
     ) {}
 
-    public function register($name, $email, $password)
+    public function register(UserModel $user): array
     {
-        $data = compact('name', 'email', 'password');
+        $data = $user->toArray();
 
         $rules = RegisterRequest::rules();
 
@@ -25,27 +26,30 @@ class UserService
         }
 
         $this->userRepo->create([
-            'name'     => $name,
-            'email'    => $email,
-            'password' => password_hash($password, PASSWORD_BCRYPT),
+            'name' => $user->getName(),
+            'email' => $user->getEmail(),
+            'password' => password_hash($user->getPassword(), PASSWORD_BCRYPT)
         ]);
 
         return ['success' => true];
     }
 
-    public function login($email, $password)
+    public function login(UserModel $user): array
     {
-        $data = compact('email', 'password');
+        $userData = [
+            'email' => $user->getEmail(),
+            'password' => $user->getPassword()
+        ];
 
         $rules = LoginRequest::rules();
 
-        if (!$this->validator->validate($data, $rules)) {
+        if (!$this->validator->validate($userData, $rules)) {
             return ['errors' => $this->validator->errors()];
         }
 
-        $user = $this->userRepo->findByEmail($email);
+        $user = $this->userRepo->findByEmail($userData['email']);
 
-        if (!$user || !password_verify($password, $user['password'])) {
+        if (!$user || !password_verify($userData['password'], $user['password'])) {
             return [
                 'errors' => [
                     'auth' => ['Invalid email or password']

@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Service\UserService;
 
+use App\Model\UserModel;
 class UserController
 {
     public function __construct(private UserService $service) {}
@@ -20,12 +21,20 @@ class UserController
 
     public function showRegister(array $errors = [])
     {
+        $errors = $_SESSION['errors'] ?? [];
+        unset($_SESSION['errors']);
         require BASE_PATH . '/view/auth/register.php';
     }
 
     public function login()
     {
-        $result = $this->service->login($_POST['email'] ?? '',$_POST['password'] ?? '');
+        $user = new UserModel([
+            'email' => $_POST['email'] ?? '',
+            'password' => $_POST['password'] ?? ''
+        ]);
+
+        $result = $this->service->login($user);
+
         if (isset($result['errors'])) {
             $errors = $result['errors'];
             require BASE_PATH . '/view/auth/login.php';
@@ -37,7 +46,12 @@ class UserController
 
     public function register()
     {
-        $result = $this->service->register($_POST['name'] ?? '',$_POST['email'] ?? '',$_POST['password'] ?? '');
+        $user = new UserModel([
+            'name' => $_POST['name'] ?? '',
+            'email' => $_POST['email'] ?? '',
+            'password' => $_POST['password'] ?? ''
+        ]);
+        $result = $this->service->register($user);
         if (isset($result['errors'])) {
             $errors = $result['errors'];
             require BASE_PATH . '/view/auth/register.php';
