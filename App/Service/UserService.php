@@ -2,11 +2,12 @@
 
 namespace App\Service;
 
-use App\Contract\UserRepositoryInterface;
-use App\Validation\Validator;
-use App\Request\RegisterRequest;
+use App\DTO\UserDTO;
+use App\Mapper\UserMapper;
 use App\Request\LoginRequest;
-use App\Model\UserModel;
+use App\Request\RegisterRequest;
+use App\Validation\Validator;
+use App\Contract\UserRepositoryInterface;
 
 class UserService
 {
@@ -15,41 +16,54 @@ class UserService
         private Validator $validator
     ) {}
 
-    public function register(UserModel $user): array
+    public function register(UserDTO $dto): array
     {
+        $user = UserMapper::toModel($dto);
+
         $data = $user->toArray();
 
-        $rules = RegisterRequest::rules();
-
-        if (!$this->validator->validate($data, $rules)) {
-            return ['errors' => $this->validator->errors()];
+        if (!$this->validator->validate($data, RegisterRequest::rules())) {
+            return [
+                'errors' => $this->validator->errors()
+            ];
         }
 
         $this->userRepo->create([
             'name' => $user->getName(),
             'email' => $user->getEmail(),
-            'password' => password_hash($user->getPassword(), PASSWORD_BCRYPT)
+            'password' => password_hash(
+                $user->getPassword(),
+                PASSWORD_BCRYPT
+            )
         ]);
 
         return ['success' => true];
     }
 
-    public function login(UserModel $user): array
+    public function login(UserDTO $dto): array
     {
-        $userData = [
+        $user = UserMapper::toModel($dto);
+
+        $data = [
             'email' => $user->getEmail(),
             'password' => $user->getPassword()
         ];
 
-        $rules = LoginRequest::rules();
-
-        if (!$this->validator->validate($userData, $rules)) {
-            return ['errors' => $this->validator->errors()];
+        if (!$this->validator->validate($data, LoginRequest::rules())) {
+            return [
+                'errors' => $this->validator->errors()
+            ];
         }
 
-        $user = $this->userRepo->findByEmail($userData['email']);
+        $dbUser = $this->userRepo->findByEmail($user->getEmail());
 
-        if (!$user || !password_verify($userData['password'], $user['password'])) {
+        if (
+            !$dbUser ||
+            !password_verify(
+                $user->getPassword(),
+                $dbUser['password']
+            )
+        ) {
             return [
                 'errors' => [
                     'auth' => ['Invalid email or password']
@@ -57,12 +71,12 @@ class UserService
             ];
         }
 
-        $_SESSION['user'] = $user;
+        $_SESSION['user'] = $dbUser;
 
         return ['success' => true];
     }
 
-    public function logout()
+    public function logout(): void
     {
         unset($_SESSION['user']);
         session_destroy();
