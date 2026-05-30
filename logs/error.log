@@ -1,0 +1,74 @@
+[2026-05-30 06:25:33] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:25:38] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:26:11] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:26:34] Uncaught exception: require(C:\xampp\htdocs\MediaLibrary-MVC-/view/catalg.php): Failed to open stream: No such file or directory in C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\CatalogController.php:40
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\CatalogController.php(40): App\Inc\ErrorHandler::handleError(2, 'require(C:\\xamp...', 'C:\\xampp\\htdocs...', 40)
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\CatalogController.php(40): require()
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\CatalogController->App\Controller\{closure}()
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\CatalogController.php(37): App\Controller\BaseController->handle(Object(Closure))
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(103): App\Controller\CatalogController->index()
+#5 {main}
+[2026-05-30 06:27:00] Uncaught exception: syntax error, unexpected identifier "construct", expecting "function" or "const" in C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\DetailsController.php:13
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\vendor\composer\ClassLoader.php(427): Composer\Autoload\{closure}('C:\\xampp\\htdocs...')
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(58): Composer\Autoload\ClassLoader->loadClass('App\\Controller\\...')
+#2 {main}
+[2026-05-30 06:27:10] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:16] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:16] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:16] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:16] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:16] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:27:17] Uncaught exception: Not found. in C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php:158
+Stack: #0 {main}
+[2026-05-30 06:53:31] Uncaught exception: Call to undefined function App\Validation\idn_to_ascii() in C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php:210
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(94): App\Validation\Validator->normalizeEmail('thantzaw215204@...')
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(30): App\Validation\Validator->email('email', 'thantzaw215204@...', NULL, Array)
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Service\UserService.php(47): App\Validation\Validator->validate(Array, Array)
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(38): App\Service\UserService->login(Object(App\DTO\UserDTO))
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\UserController->App\Controller\{closure}()
+#5 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(37): App\Controller\BaseController->handle(Object(Closure))
+#6 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(129): App\Controller\UserController->login()
+#7 {main}
+[2026-05-30 06:53:34] Uncaught exception: Call to undefined function App\Validation\idn_to_ascii() in C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php:210
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(94): App\Validation\Validator->normalizeEmail('thantzaw215204@...')
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(30): App\Validation\Validator->email('email', 'thantzaw215204@...', NULL, Array)
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Service\UserService.php(47): App\Validation\Validator->validate(Array, Array)
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(38): App\Service\UserService->login(Object(App\DTO\UserDTO))
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\UserController->App\Controller\{closure}()
+#5 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(37): App\Controller\BaseController->handle(Object(Closure))
+#6 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(129): App\Controller\UserController->login()
+#7 {main}
+[2026-05-30 06:54:06] Uncaught exception: Call to undefined method App\Validation\Validator::normalizeEmail() in C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php:94
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(30): App\Validation\Validator->email('email', 'thantzaw215204@...', NULL, Array)
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Service\UserService.php(47): App\Validation\Validator->validate(Array, Array)
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(38): App\Service\UserService->login(Object(App\DTO\UserDTO))
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\UserController->App\Controller\{closure}()
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(37): App\Controller\BaseController->handle(Object(Closure))
+#5 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(129): App\Controller\UserController->login()
+#6 {main}
+[2026-05-30 06:55:43] Uncaught exception: Call to undefined method App\Validation\Validator::normalizeEmail() in C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php:94
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(30): App\Validation\Validator->email('email', 'thantzaw215204@...', NULL, Array)
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Service\UserService.php(47): App\Validation\Validator->validate(Array, Array)
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(38): App\Service\UserService->login(Object(App\DTO\UserDTO))
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\UserController->App\Controller\{closure}()
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(37): App\Controller\BaseController->handle(Object(Closure))
+#5 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(129): App\Controller\UserController->login()
+#6 {main}
+[2026-05-30 07:01:17] Uncaught exception: Call to undefined function App\Validation\idn_to_ascii() in C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php:224
+Stack: #0 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(94): App\Validation\Validator->normalizeEmail('thantzaw215204@...')
+#1 C:\xampp\htdocs\MediaLibrary-MVC-\App\Validation\Validator.php(30): App\Validation\Validator->email('email', 'thantzaw215204@...', NULL, Array)
+#2 C:\xampp\htdocs\MediaLibrary-MVC-\App\Service\UserService.php(28): App\Validation\Validator->validate(Array, Array)
+#3 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(60): App\Service\UserService->register(Object(App\DTO\UserDTO))
+#4 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\BaseController.php(35): App\Controller\UserController->App\Controller\{closure}()
+#5 C:\xampp\htdocs\MediaLibrary-MVC-\App\Controller\UserController.php(59): App\Controller\BaseController->handle(Object(Closure))
+#6 C:\xampp\htdocs\MediaLibrary-MVC-\Public\index.php(133): App\Controller\UserController->register()
+#7 {main}

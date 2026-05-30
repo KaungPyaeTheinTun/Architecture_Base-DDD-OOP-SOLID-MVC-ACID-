@@ -3,10 +3,11 @@
 namespace App\Service;
 
 use App\Contract\CatalogRepositoryInterface;
-
+use App\Domain\Catalog\CatalogFilter;
+use App\Domain\Catalog\CatalogItem;
 use App\Repository\CatalogRepository;
-
 use Database;
+
 class CatalogService
 {
     private CatalogRepositoryInterface $repo;
@@ -29,8 +30,13 @@ class CatalogService
      * ========================================================= */
     public function getHomePageData(): array
     {
+        $items = array_map(
+            static fn(array $record) => CatalogItem::fromRecord($record)->toArray(),
+            $this->repo->getRandom()
+        );
+
         return [
-            'random' => $this->repo->getRandom(),
+            'random' => $items,
             'pageTitle' => 'Personal Media Library',
             'section' => 'catalog'
         ];
@@ -41,29 +47,28 @@ class CatalogService
      * ========================================================= */
     public function getCatalogPage(array $queryParams): array
     {
-        $section = $this->getCategory($queryParams);
-        $search = $this->getSearchTerm($queryParams);
-        $currentPage = $this->getCurrentPage($queryParams);
-        
-        $conditions = $this->buildConditions($section, $search);
+        $filter = CatalogFilter::fromQuery($queryParams);
+        $conditions = $filter->toConditions();
         $totalItems = $this->repo->count($conditions);
 
-        $pagination = $this->buildPagination($totalItems, $currentPage);
+        $itemsPerPage = $filter->getLimit();
+        $totalPages = max(1, (int) ceil($totalItems / $itemsPerPage));
+        $currentPage = min($filter->getCurrentPage(), $totalPages);
+        $offset = ($currentPage - 1) * $itemsPerPage;
 
-        $catalog = $this->loadCatalogData(
-            $section,
-            $search,
-            $pagination['limit'],
-            $pagination['offset']
+        $items = array_map(
+            static fn(array $record) => CatalogItem::fromRecord($record)->toArray(),
+            $this->loadCatalogData($filter, $offset)
         );
+
         return [
-            'catalog' => $catalog,
-            'section' => $section,
-            'search' => $search,
-            'currentPage' => $pagination['currentPage'],
-            'totalPages' => $pagination['totalPages'],
-            'pageTitle' => $this->buildPageTitle($section),
-            'queryString' => $this->buildQueryString($section, $search)
+            'catalog' => $items,
+            'section' => $filter->getCategory(),
+            'search' => $filter->getSearch(),
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'pageTitle' => $filter->getPageTitle(),
+            'queryString' => $filter->getQueryString()
         ];
     }
 
@@ -125,25 +130,33 @@ class CatalogService
     /* =========================================================
      * DATA ORCHESTRATION (CHOOSING REPOSITORY METHOD)
      * ========================================================= */
-    private function loadCatalogData(
-        ?string $section,
-        ?string $search,
-        int $limit,
-        int $offset
-    ): array {
+    private function loadCatalogData(CatalogFilter $filter, int $offset): array
+    {
+        $section = $filter->getCategory();
+        $search = $filter->getSearch();
+
         if ($search !== null && $section !== null) {
-            return $this->repo->findMany(['category' => $section, 'title' => ['operator' => 'LIKE', 'value' => "%$search%"]], $limit, $offset);
+            return $this->repo->findMany([
+                'category' => $section,
+                'title' => ['operator' => 'LIKE', 'value' => "%{$search}%"]
+            ], $filter->getLimit(), $offset);
         }
 
         if ($search !== null) {
-            return $this->repo->findMany(['title' => ['operator' => 'LIKE', 'value' => "%$search%"]], $limit, $offset);
+            return $this->repo->findMany(
+                [
+                    'title' => ['operator' => 'LIKE', 'value' => "%{$search}%"]
+                ],
+                $filter->getLimit(),
+                $offset
+            );
         }
 
         if ($section !== null) {
-            return $this->repo->getByCategory($section, $limit, $offset);
+            return $this->repo->getByCategory($section, $filter->getLimit(), $offset);
         }
 
-        return $this->repo->getAll($limit, $offset);
+        return $this->repo->getAll($filter->getLimit(), $offset);
     }
 
     /* =========================================================
@@ -174,7 +187,13 @@ class CatalogService
      * ========================================================= */
     public function getSingleItem(int $id): array
     {
-        return $this->repo->findById($id);
+        $item = $this->repo->findById($id);
+
+        if ($item === null) {
+            return [];
+        }
+
+        return CatalogItem::fromRecord($item)->toArray();
     }
 
     private function buildConditions(?string $section, ?string $search): array

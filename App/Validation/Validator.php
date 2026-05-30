@@ -8,7 +8,9 @@ class Validator
 {
     private array $errors = [];
 
-    public function __construct(private PDO $db) {}
+    public function __construct(private PDO $db)
+    {
+    }
 
     public function validate(array $data, array $rules): bool
     {
@@ -52,6 +54,26 @@ class Validator
         }
     }
 
+    protected function safeString(string $field, mixed $value): void
+    {
+        if ($value === '' || $value === null) {
+            return;
+        }
+
+        if (!is_string($value)) {
+            $this->addError($field, "$field must be a valid string");
+            return;
+        }
+
+        if (trim($value) === '') {
+            return;
+        }
+
+        if ($value !== strip_tags($value)) {
+            $this->addError($field, "$field must not contain HTML tags");
+        }
+    }
+
     protected function email(string $field, mixed $value): void
     {
         if (empty($value)) {
@@ -72,7 +94,7 @@ class Validator
 
     protected function min(string $field, mixed $value, string $length): void
     {
-        if (strlen($value) < (int)$length) {
+        if (strlen($value) < (int) $length) {
             $this->addError($field, "$field must be at least $length characters");
         }
     }

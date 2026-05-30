@@ -3,11 +3,9 @@
 namespace App\Service;
 
 use App\Contract\FormatRepositoryInterface;
-
+use App\Domain\Suggestion\Suggestion;
 use App\Repository\FormatRepository;
-
 use App\Validation\Validator;
-
 use Database;
 
 class FormatService
@@ -44,36 +42,39 @@ class FormatService
     public function handleSuggestionForm(array $post): array
     {
         $data = [
-            'name'     => trim((string)($post['name'] ?? '')),
-            'email'    => trim((string)($post['email'] ?? '')),
-            'category' => trim((string)($post['category'] ?? '')),
-            'title'    => trim((string)($post['title'] ?? '')),
-            'format'   => trim((string)($post['format'] ?? '')),
-            'genre'    => trim((string)($post['genre'] ?? '')),
-            'year'     => trim((string)($post['year'] ?? '')),
-            'details'  => trim((string)($post['details'] ?? '')),
-            'address'  => trim((string)($post['address'] ?? '')),
+            'name' => trim((string) ($post['name'] ?? '')),
+            'email' => trim((string) ($post['email'] ?? '')),
+            'category' => trim((string) ($post['category'] ?? '')),
+            'title' => trim((string) ($post['title'] ?? '')),
+            'format' => trim((string) ($post['format'] ?? '')),
+            'genre' => trim((string) ($post['genre'] ?? '')),
+            'year' => trim((string) ($post['year'] ?? '')),
+            'details' => trim((string) ($post['details'] ?? '')),
+            'address' => trim((string) ($post['address'] ?? '')),
         ];
 
         $rules = [
-            'name'     => ['required'],
-            'email'    => ['required', 'email'],
+            'name' => ['required'],
+            'email' => ['required', 'email'],
             'category' => ['required'],
-            'title'    => ['required'],
-            'address'  => ['honeypot'],
+            'title' => ['required'],
+            'address' => ['honeypot'],
         ];
 
         if (!$this->validator->validate($data, $rules)) {
             return [
                 'success' => false,
-                'errors'  => $this->validator->errors(),
-                'old'     => $data
+                'errors' => $this->validator->errors(),
+                'old' => $data
             ];
         }
 
+        $suggestion = Suggestion::fromArray($data);
+
         return [
             'success' => true,
-            'data'    => $data
+            'data' => $suggestion->toArray(),
+            'suggestion' => $suggestion
         ];
     }
 }

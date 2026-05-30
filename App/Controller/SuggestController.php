@@ -8,13 +8,15 @@ use App\Service\MailerService;
 class SuggestController extends BaseController
 {
     // Use PHP 8 constructor property promotion to auto-inject dependencies
-    public function __construct(private FormatService $formatService, private MailerService $mailerService) {}
+    public function __construct(private FormatService $formatService, private MailerService $mailerService)
+    {
+    }
 
     public function index(): void
     {
         $this->handle(function () {
-            $pageTitle  = "Suggest a media item";
-            $section    = "suggest";
+            $pageTitle = "Suggest a media item";
+            $section = "suggest";
             $hideSearch = true;
 
             $name = $email = $category = $title = $format = $genre = $year = $details = $address = null;
@@ -29,8 +31,9 @@ class SuggestController extends BaseController
                     extract($result['old']);
                 } else {
                     $data = $result['data'];
+                    $suggestion = $result['suggestion'];
 
-                    $body = $this->buildSuggestionEmailBody($data);
+                    $body = $suggestion->toEmailBody();
 
                     $mail = $this->mailerService->send(
                         $data['email'],
@@ -49,8 +52,8 @@ class SuggestController extends BaseController
             }
 
             $categories = $this->formatService->category_drop_down();
-            $formats    = $this->formatService->format_array();
-            $genres     = $this->formatService->genres_array();
+            $formats = $this->formatService->format_array();
+            $genres = $this->formatService->genres_array();
 
             require BASE_PATH . '/view/suggest.php';
         });

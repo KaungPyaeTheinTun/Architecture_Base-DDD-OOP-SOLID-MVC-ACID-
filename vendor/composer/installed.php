@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'hsumyatnoe/medialibrary',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => 'a774966b51d469b360cf458bbc85968ad81ea675',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '3d768203d72dca22fd1ec381cb74e79edc0f9195',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'hsumyatnoe/medialibrary' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => 'a774966b51d469b360cf458bbc85968ad81ea675',
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '3d768203d72dca22fd1ec381cb74e79edc0f9195',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

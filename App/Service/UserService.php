@@ -3,7 +3,7 @@
 namespace App\Service;
 
 use App\DTO\UserDTO;
-use App\Mapper\UserMapper;
+use App\Domain\User\User;
 use App\Request\LoginRequest;
 use App\Request\RegisterRequest;
 use App\Validation\Validator;
@@ -14,13 +14,16 @@ class UserService
     public function __construct(
         private UserRepositoryInterface $userRepo,
         private Validator $validator
-    ) {}
+    ) {
+    }
 
     public function register(UserDTO $dto): array
     {
-        $user = UserMapper::toModel($dto);
-
-        $data = $user->toArray();
+        $data = [
+            'name' => $dto->name ?? '',
+            'email' => $dto->email,
+            'password' => $dto->password
+        ];
 
         if (!$this->validator->validate($data, RegisterRequest::rules())) {
             return [
@@ -28,25 +31,20 @@ class UserService
             ];
         }
 
-        $this->userRepo->create([
-            'name' => $user->getName(),
-            'email' => $user->getEmail(),
-            'password' => password_hash(
-                $user->getPassword(),
-                PASSWORD_BCRYPT
-            )
-        ]);
+        $user = User::registerFromDTO($dto);
+        $this->userRepo->create($user->toStorageArray());
+
+        // clear sensitive data from memory
+        $user->getPassword()->erase();
 
         return ['success' => true];
     }
 
     public function login(UserDTO $dto): array
     {
-        $user = UserMapper::toModel($dto);
-
         $data = [
-            'email' => $user->getEmail(),
-            'password' => $user->getPassword()
+            'email' => $dto->email,
+            'password' => $dto->password
         ];
 
         if (!$this->validator->validate($data, LoginRequest::rules())) {
@@ -54,16 +52,11 @@ class UserService
                 'errors' => $this->validator->errors()
             ];
         }
+        //From User Entity -> loginFromDto
+        $user = User::loginFromDTO($dto);
+        $dbRow = $this->userRepo->findByEmail($user->getEmail()->value());
 
-        $dbUser = $this->userRepo->findByEmail($user->getEmail());
-
-        if (
-            !$dbUser ||
-            !password_verify(
-                $user->getPassword(),
-                $dbUser['password']
-            )
-        ) {
+        if (!$dbRow) {
             return [
                 'errors' => [
                     'auth' => ['Invalid email or password']
@@ -71,12 +64,23 @@ class UserService
             ];
         }
 
-        // Map DB row to a DTO and store only safe fields in session
-        $userDto = UserMapper::toDTO($dbUser);
+        $dbUser = User::fromStorage($dbRow);
+
+        if (!$dbUser->verifyPassword($user->getPassword()->value())) {
+            return [
+                'errors' => [
+                    'auth' => ['Invalid email or password']
+                ]
+            ];
+        }
+
         $_SESSION['user'] = [
-            'name' => $userDto->name,
-            'email' => $userDto->email
+            'name' => $dbUser->getName()?->value() ?? '',
+            'email' => $dbUser->getEmail()->value()
         ];
+
+        // erase raw password from memory after successful auth
+        $user->getPassword()->erase();
 
         return ['success' => true];
     }
