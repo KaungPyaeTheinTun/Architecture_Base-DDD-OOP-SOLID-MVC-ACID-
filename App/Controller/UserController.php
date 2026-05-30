@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Service\UserService;
 use App\DTO\UserDTO;
 
-class UserController
+class UserController extends BaseController
 {
     public function __construct(
         private UserService $service
@@ -13,70 +13,77 @@ class UserController
 
     public function showLogin(): void
     {
-        $errors = $_SESSION['errors'] ?? [];
-        $success = $_SESSION['success'] ?? '';
-
-        unset($_SESSION['errors']);
-        unset($_SESSION['success']);
-
-        require BASE_PATH . '/view/auth/login.php';
+        $this->handle(function () {
+            $this->view('auth/login', [
+                'errors' => $this->message('errors'),
+                'success' => $this->message('success'),
+                'info' => $this->message('info')
+            ]);
+        });
     }
 
     public function showRegister(): void
     {
-        $errors = $_SESSION['errors'] ?? [];
-
-        unset($_SESSION['errors']);
-
-        require BASE_PATH . '/view/auth/register.php';
-    }
-    
-    public function login()
-    {
-        $dto = new UserDTO(
-            email: $_POST['email'] ?? '',
-            password: $_POST['password'] ?? ''
-        );
-
-        $result = $this->service->login($dto);
-
-        if (isset($result['errors'])) {
-            $errors = $result['errors'];
-            require BASE_PATH . '/view/auth/login.php';
-            return;
-        }
-
-        header('Location: ' . BASE_URL . '/Public/index.php?page=catalog');
-        exit;
+        $this->handle(function () {
+            $this->view('auth/register', [
+                'errors' => $this->message('errors'),
+                'info' => $this->message('info')
+            ]);
+        });
     }
 
-    public function register()
+    public function login(): void
     {
-        $dto = new UserDTO(
-            name: $_POST['name'] ?? '',
-            email: $_POST['email'] ?? '',
-            password: $_POST['password'] ?? ''
-        );
+        $this->handle(function () {
+            $result = $this->service->login(
+                new UserDTO(
+                    email: $_POST['email'] ?? '',
+                    password: $_POST['password'] ?? ''
+                )
+            );
 
-        $result = $this->service->register($dto);
+            if (isset($result['errors'])) {
+                $this->view('auth/login', [
+                    'errors' => $result['errors'],
+                    'info' => $this->message('info')
+                ]);
+                return;
+            }
 
-        if (isset($result['errors'])) {
-            $errors = $result['errors'];
-            require BASE_PATH . '/view/auth/register.php';
-            return;
-        }
-
-        $_SESSION['success'] = 'Register successfully';
-
-        header('Location: ' . BASE_URL . '/Public/index.php?page=login');
-        exit;
+            $this->redirect('catalog');
+        });
     }
 
-    public function logout()
+    public function register(): void
     {
-        $this->service->logout();
+        $this->handle(function () {
+            $result = $this->service->register(
+                new UserDTO(
+                    name: $_POST['name'] ?? '',
+                    email: $_POST['email'] ?? '',
+                    password: $_POST['password'] ?? ''
+                )
+            );
 
-        header('Location: ' . BASE_URL . '/Public/index.php?page=login');
-        exit;
+            if (isset($result['errors'])) {
+                $this->view('auth/register', [
+                    'errors' => $result['errors']
+                ]);
+                return;
+            }
+
+            $_SESSION['success'] = 'Register successfully';
+
+            $this->redirect('login');
+        });
+    }
+
+    public function logout(): void
+    {
+        $this->handle(function () {
+            $this->service->logout();
+
+            $this->redirect('login');
+        });
     }
 }

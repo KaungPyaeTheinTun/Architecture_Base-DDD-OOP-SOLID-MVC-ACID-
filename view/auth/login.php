@@ -18,6 +18,12 @@ require BASE_PATH . '/view/layout/header.php';
                 </p>
             <?php endif; ?>
 
+            <?php if (!empty($info)): ?>
+                <?php foreach ($info as $message): ?>
+                    <p class="info auth-message"><?= htmlspecialchars($message) ?></p>
+                <?php endforeach; ?>
+            <?php endif; ?>
+
             <?php if (!empty($errors)): ?>
                 <?php foreach ($errors as $fieldErrors): ?>
                     <?php foreach ($fieldErrors as $message): ?>

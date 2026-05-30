@@ -5,53 +5,55 @@ namespace App\Controller;
 use App\Service\FormatService;
 use App\Service\MailerService;
 
-class SuggestController
+class SuggestController extends BaseController
 {
     // Use PHP 8 constructor property promotion to auto-inject dependencies
-    public function __construct(private FormatService $formatService,private MailerService $mailerService) {}
+    public function __construct(private FormatService $formatService, private MailerService $mailerService) {}
 
     public function index(): void
     {
-        $pageTitle  = "Suggest a media item";
-        $section    = "suggest";
-        $hideSearch = true;
+        $this->handle(function () {
+            $pageTitle  = "Suggest a media item";
+            $section    = "suggest";
+            $hideSearch = true;
 
-        $name = $email = $category = $title = $format = $genre = $year = $details = $address = null;
-        $errors = [];
+            $name = $email = $category = $title = $format = $genre = $year = $details = $address = null;
+            $errors = [];
 
-        if ($_SERVER["REQUEST_METHOD"] === "POST") {
+            if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-            $result = $this->formatService->handleSuggestionForm($_POST);
+                $result = $this->formatService->handleSuggestionForm($_POST);
 
-            if (!$result['success']) {
-                $errors = $result['errors'];
-                extract($result['old']);
-            } else {
-                $data = $result['data'];
+                if (!$result['success']) {
+                    $errors = $result['errors'];
+                    extract($result['old']);
+                } else {
+                    $data = $result['data'];
 
-                $body = $this->buildSuggestionEmailBody($data);
+                    $body = $this->buildSuggestionEmailBody($data);
 
-                $mail = $this->mailerService->send(
-                    $data['email'],
-                    $data['name'],
-                    "Library Suggestion from: {$data['name']}",
-                    $body
-                );
+                    $mail = $this->mailerService->send(
+                        $data['email'],
+                        $data['name'],
+                        "Library Suggestion from: {$data['name']}",
+                        $body
+                    );
 
-                if ($mail === true) {
-                    header("Location: index.php?page=suggest&status=thanks");
-                    exit;
+                    if ($mail === true) {
+                        header("Location: index.php?page=suggest&status=thanks");
+                        exit;
+                    }
+
+                    $errors = ['mailer' => [$mail]];
                 }
-
-                $errors = ['mailer' => [$mail]];
             }
-        }
 
-        $categories = $this->formatService->category_drop_down();
-        $formats    = $this->formatService->format_array();
-        $genres     = $this->formatService->genres_array();
+            $categories = $this->formatService->category_drop_down();
+            $formats    = $this->formatService->format_array();
+            $genres     = $this->formatService->genres_array();
 
-        require BASE_PATH . '/view/suggest.php';
+            require BASE_PATH . '/view/suggest.php';
+        });
     }
 
     public function buildSuggestionEmailBody(array $data): string

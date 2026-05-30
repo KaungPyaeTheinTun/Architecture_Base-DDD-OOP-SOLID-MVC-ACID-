@@ -396,6 +396,16 @@ main#content {
     border-radius: 4px;
 }
 
+.info {
+    max-width: 500px;
+    margin: 0 auto 15px;
+    background: #fdecea;
+    color: #b00020;
+    border: 1px solid #f5c2c7;
+    padding: 10px;
+    border-radius: 4px;
+}
+
 .success {
     max-width: 500px;
     margin: 0 auto 15px;

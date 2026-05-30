@@ -71,7 +71,12 @@ class UserService
             ];
         }
 
-        $_SESSION['user'] = $dbUser;
+        // Map DB row to a DTO and store only safe fields in session
+        $userDto = UserMapper::toDTO($dbUser);
+        $_SESSION['user'] = [
+            'name' => $userDto->name,
+            'email' => $userDto->email
+        ];
 
         return ['success' => true];
     }

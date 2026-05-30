@@ -5,6 +5,17 @@ error_reporting(E_ALL);
 session_start();
 
 use App\Inc\Auth;
+use App\Inc\ErrorHandler;
+
+define('BASE_PATH', dirname(__DIR__)); //project directory name(path)(until MVC)
+
+// load application classes before using ErrorHandler
+require_once BASE_PATH . '/vendor/autoload.php';
+require_once BASE_PATH . '/App/Inc/Database.php';
+require_once BASE_PATH . '/App/Inc/CustomPath.php';
+
+// ensure logs directory exists and register global error handler
+ErrorHandler::register();
 
 use App\Controller\ApiCatalogController;
 use App\Controller\ApiDetailsController;
@@ -24,15 +35,9 @@ use App\Service\FormatService;
 use App\Service\MailerService;
 use App\Validation\Validator;
 
-define('BASE_PATH', dirname(__DIR__)); //project directory name(path)(untill MVC)
-
-// loading fles
-require_once BASE_PATH . '/vendor/autoload.php';
-require_once BASE_PATH . '/App/Inc/Database.php';
-require_once BASE_PATH . '/App/Inc/CustomPath.php';
-
 //loading environment variables for .env
 use Dotenv\Dotenv;
+
 $dotenv = Dotenv::createImmutable(dirname(__DIR__));
 $dotenv->load();
 
@@ -61,7 +66,7 @@ $apiDetailsController = new ApiDetailsController($catalogService);
 $userRepo = new UserRepository($db);
 
 $validator = new Validator($db);
-$userService = new UserService($userRepo,$validator);
+$userService = new UserService($userRepo, $validator);
 $userController = new UserController($userService);
 $apiUserController = new ApiUserController($userService);
 
@@ -145,8 +150,10 @@ switch ($page) {
         $apiUserController->logout();
         break;
 
-    default:
-        $userController->showLogin();
-        break;
-}
+    // default:
+    //     $userController->showLogin();
+    //     break;
 
+    default:
+        throw new \App\Inc\HttpException(404, 'Not found.');
+}

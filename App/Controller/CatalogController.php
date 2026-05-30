@@ -3,11 +3,12 @@
 namespace App\Controller;
 
 use App\Service\CatalogService;
+
 /**
  * Thin Controller:
  * Only handles HTTP request → passes to service → loads view
  */
-class CatalogController
+class CatalogController extends BaseController
 {
     private CatalogService $catalogService;
 
@@ -21,12 +22,11 @@ class CatalogController
      */
     public function home(): void
     {
-        $data = $this->catalogService->getHomePageData();
-
-        // Extract variables for view
-        extract($data);
-
-        require BASE_PATH . '/view/home.php';
+        $this->handle(function () {
+            $data = $this->catalogService->getHomePageData();
+            extract($data);
+            require BASE_PATH . '/view/home.php';
+        });
     }
 
     /**
@@ -34,11 +34,10 @@ class CatalogController
      */
     public function index(): void
     {
-        $data = $this->catalogService->getCatalogPage($_GET);
-
-        // Make variables available in view
-        extract($data);
-
-        require BASE_PATH . '/view/catalog.php';
+        $this->handle(function () {
+            $data = $this->catalogService->getCatalogPage($_GET);
+            extract($data);
+            require BASE_PATH . '/view/catalog.php';
+        });
     }
 }

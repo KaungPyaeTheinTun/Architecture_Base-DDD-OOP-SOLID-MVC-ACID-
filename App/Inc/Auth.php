@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Inc;
+
 class Auth
 {
     public static function requireLogin(): void
@@ -10,7 +11,7 @@ class Auth
         }
 
         if (empty($_SESSION['user'])) {
-            $_SESSION['errors'] = ['auth' => ['Please login first.']];
+            $_SESSION['info'] = ['Please login first.'];
             header("Location: index.php?page=login");
             exit;
         }
